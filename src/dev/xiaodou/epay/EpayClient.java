@@ -157,13 +157,12 @@ public final class EpayClient {
     /** api.php 查订单（act=order），返回网关 JSON 应答文本。 */
     public String queryOrder(String gateway, String pid, String secret, String outTradeNo) throws Exception {
         String base = gatewayBase(gateway);
+        // api.php 认证约定：查询面不带 MD5 签名，要求直传 key＝商户密钥。
         Map<String, String> params = new LinkedHashMap<>();
         params.put("act", "order");
         params.put("pid", pid);
+        params.put("key", secret);
         params.put("out_trade_no", outTradeNo);
-        params.put("sign_type", "MD5");
-        params.put("sign", "");
-        params.put("sign", EpaySign.computeSign(params, secret));
         StringBuilder body = new StringBuilder();
         for (Map.Entry<String, String> entry : params.entrySet()) {
             if (body.length() > 0) {
